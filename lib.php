@@ -150,6 +150,41 @@ function fetch_title(string $url): string
 }
 
 /**
+ * Indsætter login[:adgangskode] i en URL. Returnerer originalen,
+ * hvis der ikke er et login eller URL'en ikke kan parses.
+ */
+function credentialed_url(string $url, string $login, string $password): string
+{
+    $url = trim($url);
+    if ($login === '' || $url === '') {
+        return $url;
+    }
+    if (!preg_match('#^https?://#i', $url)) {
+        $url = 'https://' . $url;
+    }
+    $p = parse_url($url);
+    if ($p === false || empty($p['host'])) {
+        return $url;
+    }
+    $auth = rawurlencode($login);
+    if ($password !== '') {
+        $auth .= ':' . rawurlencode($password);
+    }
+    $out = ($p['scheme'] ?? 'https') . '://' . $auth . '@' . $p['host'];
+    if (isset($p['port'])) {
+        $out .= ':' . $p['port'];
+    }
+    $out .= $p['path'] ?? '';
+    if (isset($p['query'])) {
+        $out .= '?' . $p['query'];
+    }
+    if (isset($p['fragment'])) {
+        $out .= '#' . $p['fragment'];
+    }
+    return $out;
+}
+
+/**
  * Sortering: hvidliste af kolonner og retning.
  */
 function sort_params(array $allowed): array

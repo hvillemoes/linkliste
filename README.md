@@ -6,6 +6,7 @@ Lille PHP-webapp med en tæt, overskuelig liste af links gemt i MariaDB.
 
 - Tabel med **Navn**, **URL**, **Titel** (hentes automatisk fra linkets forside), **Kommentar**, **Login** og **Oprettet**
 - **Login og adgangskode** til hver server: adgangskoden gemmes krypteret (AES-256-GCM med `APP_SECRET`), vises aldrig i HTML og kopieres med 📋-knapperne til udklipsholderen
+- **🔗 URL-knap**: kopierer URL'en med login/adgangskode indlejret, fx `https://bruger:kode@x.y.zz` (login og kode URL-encodes automatisk)
 - **Sortering** ved klik på hver kolonneoverskrift (skifter mellem A→Å og Å→A)
 - **Tilføj**: udfold "＋ Tilføj link" – titlen slås automatisk op fra forsiden
 - **Ret**: knappen "Ret" åbner en formular med alle felter + knap til at hente titlen igen
@@ -65,3 +66,11 @@ Udkommentér de to `ALTER TABLE`-linjer nederst i `schema.sql` og kør den mod d
 - Adgangskoder gemmes **kun krypteret** i kolonnen `password_enc` (AES-256-GCM, nøgle afledt af `APP_SECRET`)
 - De sendes aldrig til browseren som HTML – kun på POST-forespørgsel med gyldig CSRF-token fra `credential.php`
 - Kør siden bag HTTPS, så login/adgangskode beskyttes under transport
+
+## Om URL'er med indlejret login (`https://login:kode@vært`)
+
+🔗-knappen bygger URL'en korrekt (login og kode URL-encodes, port/sti/query bevares). Bemærk dog, at de fleste
+moderne browsere (Chrome, Edge, senere Firefox) **fjerner** login/kode fra adresselinjen ved almindelig
+navigation – så formatet er primært anvendeligt til API'er, scripts, `curl`, git m.v. Til almindelig
+browser-login med HTTP Basic Auth er det ofte lettere at indsætte login og kode fra 📋-knapperne i
+browserens login-dialog.

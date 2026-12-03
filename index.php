@@ -133,6 +133,9 @@ $cols = [
                 <?php if ($row['password_enc'] !== ''): ?>
                 <button type="button" class="copy" data-id="<?= (int)$row['id'] ?>" data-what="password" title="Kopiér adgangskode">🔑 kode</button>
                 <?php endif; ?>
+                <?php if ($row['login'] !== ''): ?>
+                <button type="button" class="copy" data-id="<?= (int)$row['id'] ?>" data-what="url" title="Kopiér URL med login og kode: https://login:kode@vært">🔗 URL</button>
+                <?php endif; ?>
             </td>
             <td class="actions">
                 <form method="post" class="inline">
