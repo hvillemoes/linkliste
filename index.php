@@ -134,7 +134,7 @@ $cols = [
                 <button type="button" class="copy" data-id="<?= (int)$row['id'] ?>" data-what="password" title="Kopiér adgangskode">🔑 kode</button>
                 <?php endif; ?>
                 <?php if ($row['login'] !== ''): ?>
-                <button type="button" class="copy" data-id="<?= (int)$row['id'] ?>" data-what="url" title="Kopiér URL med login og kode: https://login:kode@vært">🔗 URL</button>
+                <button type="button" class="copy" data-id="<?= (int)$row['id'] ?>" data-what="url" title="Kopiér og åbn URL med login og kode: https://login:kode@vært">🔗 URL</button>
                 <?php endif; ?>
             </td>
             <td class="actions">
@@ -165,20 +165,29 @@ async function copyCred(id, what, btn) {
     fd.append('id', id);
     fd.append('what', what);
     fd.append('csrf', CSRF);
+    const win = what === 'url' ? window.open('', '_blank') : null;
+    if (win) {
+        win.document.title = 'Henter …';
+        win.document.body.textContent = 'Henter URL …';
+    }
     try {
         const r = await fetch('credential.php', { method: 'POST', body: fd });
         if (!r.ok) throw new Error('fejl');
         const value = await r.text();
+        if (win) {
+            win.location.replace(value);
+        }
         try {
             await navigator.clipboard.writeText(value);
         } catch (e) {
             window.prompt('Kopiér værdien manuelt:', value);
-            return;
+            if (win) return;
         }
         const old = btn.textContent;
         btn.textContent = '✓ kopieret';
         setTimeout(() => { btn.textContent = old; }, 1200);
     } catch (e) {
+        if (win) win.close();
         alert('Kunne ikke hente værdien.');
     }
 }

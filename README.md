@@ -6,7 +6,7 @@ Lille PHP-webapp med en tæt, overskuelig liste af links gemt i MariaDB.
 
 - Tabel med **Navn**, **URL**, **Titel** (hentes automatisk fra linkets forside), **Kommentar**, **Login** og **Oprettet**
 - **Login og adgangskode** til hver server: adgangskoden gemmes krypteret (AES-256-GCM med `APP_SECRET`), vises aldrig i HTML og kopieres med 📋-knapperne til udklipsholderen
-- **🔗 URL-knap**: kopierer URL'en med login/adgangskode indlejret, fx `https://bruger:kode@x.y.zz` (login og kode URL-encodes automatisk)
+- **🔗 URL-knap**: kopierer URL'en med login/adgangskode indlejret, fx `https://bruger:kode@x.y.zz` (login og kode URL-encodes automatisk) – og åbner den samtidig i et nyt faneblad
 - **Sortering** ved klik på hver kolonneoverskrift (skifter mellem A→Å og Å→A)
 - **Tilføj**: udfold "＋ Tilføj link" – titlen slås automatisk op fra forsiden
 - **Ret**: knappen "Ret" åbner en formular med alle felter + knap til at hente titlen igen
