@@ -4,7 +4,7 @@ require __DIR__ . '/lib.php';
 csrf_check();
 
 $id = (int)($_GET['id'] ?? $_POST['id'] ?? 0);
-$stmt = db()->prepare('SELECT id, name, url, title, comment FROM links WHERE id = ?');
+$stmt = db()->prepare('SELECT id, name, url, title, comment, login, password_enc FROM links WHERE id = ?');
 $stmt->execute([$id]);
 $link = $stmt->fetch();
 
@@ -16,16 +16,23 @@ if (!$link) {
 $errors = [];
 
 if (($_POST['action'] ?? '') === 'save') {
-    $name    = trim($_POST['name'] ?? '');
-    $url     = trim($_POST['url'] ?? '');
-    $title   = trim($_POST['title'] ?? '');
-    $comment = trim($_POST['comment'] ?? '');
+    $name     = trim($_POST['name'] ?? '');
+    $url      = trim($_POST['url'] ?? '');
+    $title    = trim($_POST['title'] ?? '');
+    $comment  = trim($_POST['comment'] ?? '');
+    $login    = trim($_POST['login'] ?? '');
+    $password = (string)($_POST['password'] ?? '');
 
     if ($name === '' || $url === '') {
         $errors[] = 'Navn og URL skal udfyldes.';
     } else {
-        db()->prepare('UPDATE links SET name = ?, url = ?, title = ?, comment = ? WHERE id = ?')
-            ->execute([$name, $url, $title, $comment, $id]);
+        if ($password !== '') {
+            db()->prepare('UPDATE links SET name = ?, url = ?, title = ?, comment = ?, login = ?, password_enc = ? WHERE id = ?')
+                ->execute([$name, $url, $title, $comment, $login, encrypt_password($password), $id]);
+        } else {
+            db()->prepare('UPDATE links SET name = ?, url = ?, title = ?, comment = ?, login = ? WHERE id = ?')
+                ->execute([$name, $url, $title, $comment, $login, $id]);
+        }
         redirect('index.php');
     }
 }
@@ -35,6 +42,7 @@ if (($_POST['action'] ?? '') === 'fetchtitle') {
     $link['url'] = trim($_POST['url'] ?? '');
     $link['name'] = trim($_POST['name'] ?? '');
     $link['comment'] = trim($_POST['comment'] ?? '');
+    $link['login'] = trim($_POST['login'] ?? '');
     $link['title'] = $title;
 }
 ?>
@@ -61,6 +69,8 @@ if (($_POST['action'] ?? '') === 'fetchtitle') {
     <label>URL <input name="url" type="url" required maxlength="2000" value="<?= e($link['url']) ?>"></label>
     <label>Titel <input name="title" maxlength="<?= TITLE_MAX_LEN ?>" value="<?= e($link['title']) ?>"></label>
     <label>Kommentar <input name="comment" maxlength="1000" value="<?= e($link['comment']) ?>"></label>
+    <label>Login <input name="login" maxlength="255" value="<?= e($link['login']) ?>" autocomplete="off"></label>
+    <label>Adgangskode <input name="password" type="password" maxlength="1000" placeholder="<?= $link['password_enc'] !== '' ? '· uændret ·' : 'Valgfri' ?>" autocomplete="new-password"></label>
     <div class="btn-row">
         <button type="submit">Gem</button>
         <a class="btn" href="index.php">Annullér</a>
@@ -74,7 +84,10 @@ if (($_POST['action'] ?? '') === 'fetchtitle') {
     <input type="hidden" name="name" value="<?= e($link['name']) ?>">
     <input type="hidden" name="url" value="<?= e($link['url']) ?>">
     <input type="hidden" name="comment" value="<?= e($link['comment']) ?>">
+    <input type="hidden" name="login" value="<?= e($link['login']) ?>">
     <button type="submit" class="secondary">↻ Hent titel fra forsiden</button>
 </form>
+
+<p class="hint">Adgangskoden gemmes krypteret og kan ikke vises her – lad feltet stå tomt for at beholde den nuværende. Brug 📋-knapperne på forsiden til at kopiere login/kode.</p>
 </body>
 </html>

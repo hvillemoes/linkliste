@@ -56,6 +56,44 @@ function redirect(string $to): never
 }
 
 /**
+ * Kryptering/dekryptering af gemte adgangskoder (AES-256-GCM).
+ */
+function cred_key(): string
+{
+    return hash('sha256', APP_SECRET, true);
+}
+
+function encrypt_password(string $plain): string
+{
+    if ($plain === '') {
+        return '';
+    }
+    $iv = random_bytes(12);
+    $tag = '';
+    $cipher = openssl_encrypt($plain, 'aes-256-gcm', cred_key(), OPENSSL_RAW_DATA, $iv, $tag);
+    if ($cipher === false) {
+        return '';
+    }
+    return base64_encode($iv . $tag . $cipher);
+}
+
+function decrypt_password(string $stored): string
+{
+    if ($stored === '') {
+        return '';
+    }
+    $raw = base64_decode($stored, true);
+    if ($raw === false || strlen($raw) <= 28) {
+        return '';
+    }
+    $iv = substr($raw, 0, 12);
+    $tag = substr($raw, 12, 16);
+    $cipher = substr($raw, 28);
+    $plain = openssl_decrypt($cipher, 'aes-256-gcm', cred_key(), OPENSSL_RAW_DATA, $iv, $tag);
+    return $plain === false ? '' : $plain;
+}
+
+/**
  * Henter <title> fra en side. Returnerer tom streng ved fejl.
  */
 function fetch_title(string $url): string
